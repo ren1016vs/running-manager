@@ -1,0 +1,27 @@
+name: Sync Training Schedule to Google Calendar
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "plan/schedule_2027.json"
+  workflow_dispatch:
+
+jobs:
+  sync-calendar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync schedule_2027.json to Google Calendar
+        env:
+          GOOGLE_CALENDAR_CREDENTIALS: ${{ secrets.GOOGLE_CALENDAR_CREDENTIALS }}
+        run: |
+          python3 scripts/sync_calendar.py --push

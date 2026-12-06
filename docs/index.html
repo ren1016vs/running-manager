@@ -115,6 +115,20 @@
     .menu-title { font-size: 13.5px; font-weight: 600; }
     .menu-detail { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .insights { margin: 0; padding-left: 18px; display: grid; gap: 9px; font-size: 13px; color: #E5E5EA; }
+    .cal-card { background: var(--surface-2); border-radius: 13px; padding: 11px 12px; display: grid; gap: 6px; }
+    .cal-head { display: flex; align-items: center; gap: 10px; }
+    .cal-meta { flex: 1; min-width: 0; }
+    .cal-date { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .cal-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .cat-pill { font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .cat-key { background: rgba(255, 55, 95, 0.16); color: #FF6482; }
+    .cat-long { background: rgba(191, 90, 242, 0.16); color: #DA8FFF; }
+    .cat-z2 { background: rgba(10, 132, 255, 0.16); color: #64D2FF; }
+    .cat-rec { background: rgba(152, 152, 157, 0.18); color: #AEAEB2; }
+    .cat-race { background: rgba(48, 209, 88, 0.2); color: var(--green); }
+    .cal-details summary { font-size: 11.5px; color: var(--blue); cursor: pointer; user-select: none; }
+    .cal-desc { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 12px; color: #D1D1D6; line-height: 1.55; }
+    .full-sched summary { font-size: 13px; font-weight: 600; color: var(--blue); cursor: pointer; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
@@ -372,17 +386,94 @@
 
     <section class="two-col">
       <div class="card">
-        <div class="sec-head"><h2>今週のおすすめメニュー</h2></div>
-        <div class="menu-list"><div class='menu-item'><span class='day-badge'>火</span><div><div class='menu-title'>イージージョグ 40分</div><div class='menu-detail'>5〜6km / 目安 6:35〜6:55/km（心拍 140〜150）</div></div></div>
-<div class='menu-item'><span class='day-badge'>木</span><div><div class='menu-title'>ビルドアップ 6km</div><div class='menu-detail'>前半 6:20/km → ラスト2km 5&#x27;30&quot;/km（余裕残し）</div></div></div>
-<div class='menu-item'><span class='day-badge'>土</span><div><div class='menu-title'>LSD・ロング走 10〜12km</div><div class='menu-detail'>6:25〜6:45/km で会話できるペースを維持</div></div></div>
-<div class='menu-item'><span class='day-badge'>日</span><div><div class='menu-title'>完全休養 or ウォーク30分</div><div class='menu-detail'>HRV・睡眠を見て疲労抜き</div></div></div></div>
+        <div class="sec-head">
+          <h2>直近の予定メニュー</h2>
+          <span class="sec-meta">Google カレンダー同期 · 62 件</span>
+        </div>
+        <div class="menu-list"><div class='cal-card'><div class='cal-head'><span class='day-badge'>水</span><div class='cal-meta'><div class='cal-date'>12/09 · 18:30–19:15</div><div class='cal-title'>ノルウェー式 4×3本（43分）</div></div><span class='cat-pill cat-key'>ノルウェー式</span></div><details class='cal-details'><summary>メニュー詳細を見る</summary><div class='cal-desc'>【第1週・ポイント①】ノルウェー式 4×3本（計43分 / 約6.5km）<br>・アップ：15分（6&#x27;45&quot;/km）<br>・メイン：4分疾走（4&#x27;35&quot;/km・室内13.1km/h）＋3分歩き × 3本（心拍170〜180bpm）<br>・ダウン：10分（Z2ジョグ）<br>・シューズ：Adizero Evo SL<br>※トレッドミルは傾斜1.0%設定</div></details></div>
+<div class='cal-card'><div class='cal-head'><span class='day-badge'>木</span><div class='cal-meta'><div class='cal-date'>12/10 · 18:30–19:15</div><div class='cal-title'>Zone 2 ジョグ 45分</div></div><span class='cat-pill cat-z2'>Zone 2</span></div><details class='cal-details'><summary>メニュー詳細を見る</summary><div class='cal-desc'>【第1週・つなぎZ2】Zone 2 ジョグ 45分（約6.6km）<br>・ペース目安：屋外 6&#x27;45&quot;/km｜室内 8.9km/h（傾斜1.0%）<br>・目標心拍：屋外 138〜145bpm｜室内 143〜152bpm<br>・ケイデンス意識：168〜172spm<br>・シューズ：Nike ボメロ プラス</div></details></div>
+<div class='cal-card'><div class='cal-head'><span class='day-badge'>土</span><div class='cal-meta'><div class='cal-date'>12/12 · 08:00–09:00</div><div class='cal-title'>Zone 2 45分＋流し3本</div></div><span class='cat-pill cat-z2'>Zone 2</span></div><details class='cal-details'><summary>メニュー詳細を見る</summary><div class='cal-desc'>【第1週・ポイント②】Zone 2 45分＋流し3本（計約7.1km）<br>・メイン：Z2ジョグ 45分（屋外 6&#x27;45&quot;/km｜室内 8.9km/h・心拍138〜145bpm）<br>・流し：20秒疾走（3&#x27;50&quot;/km・15.6km/h）＋60秒歩き × 3本（力みゼロ・8割出力）<br>・シューズ：Nike ボメロ プラス or Adizero Evo SL</div></details></div>
+<div class='cal-card'><div class='cal-head'><span class='day-badge'>日</span><div class='cal-meta'><div class='cal-date'>12/13 · 08:00–09:00</div><div class='cal-title'>ロング Zone 2（60分）</div></div><span class='cat-pill cat-long'>ロング走</span></div><details class='cal-details'><summary>メニュー詳細を見る</summary><div class='cal-desc'>【第1週・ロングZ2】ロング Zone 2 ラン 60分（約8.8km）<br>・ペース目安：屋外 6&#x27;45&quot;〜6&#x27;50&quot;/km｜室内 8.8km/h（傾斜1.0%）<br>・目標心拍：屋外 138〜145bpm｜室内 143〜152bpm（後半も心拍上限厳守）<br>・シューズ：Nike ボメロ プラス</div></details></div>
+<div class='cal-card'><div class='cal-head'><span class='day-badge'>水</span><div class='cal-meta'><div class='cal-date'>12/16 · 18:30–19:20</div><div class='cal-title'>ノルウェー式 4×4本（50分）</div></div><span class='cat-pill cat-key'>ノルウェー式</span></div><details class='cal-details'><summary>メニュー詳細を見る</summary><div class='cal-desc'>【第2週・ポイント①】ノルウェー式 4×4本（計50分 / 約7.6km）<br>・アップ：15分（Z2ジョグ）<br>・メイン：4分疾走（4&#x27;35&quot;/km・室内13.1km/h）＋3分歩き × 4本（心拍170〜180bpm）<br>・ダウン：10分（Z2ジョグ）<br>・シューズ：Adizero Evo SL</div></details></div>
+<div class='cal-card'><div class='cal-head'><span class='day-badge'>木</span><div class='cal-meta'><div class='cal-date'>12/17 · 18:30–19:20</div><div class='cal-title'>Zone 2 ジョグ 50分</div></div><span class='cat-pill cat-z2'>Zone 2</span></div><details class='cal-details'><summary>メニュー詳細を見る</summary><div class='cal-desc'>【第2週・つなぎZ2】Zone 2 ジョグ 50分（約7.6km）<br>・ペース目安：屋外 6&#x27;35&quot;/km｜室内 9.1km/h（傾斜1.0%）<br>・目標心拍：屋外 138〜145bpm｜室内 143〜152bpm<br>・シューズ：Nike ボメロ プラス</div></details></div>
+<div class='cal-card'><div class='cal-head'><span class='day-badge'>土</span><div class='cal-meta'><div class='cal-date'>12/19 · 08:00–08:50</div><div class='cal-title'>閾値走 10分×2本（47分）</div></div><span class='cat-pill cat-key'>閾値・ペース</span></div><details class='cal-details'><summary>メニュー詳細を見る</summary><div class='cal-desc'>【第2週・ポイント②】閾値（LT2）走 10分×2本（計47分 / 約7.8km）<br>・アップ：15分（Z2ジョグ）<br>・メイン：10分閾値走（5&#x27;00&quot;/km・室内12.0km/h）＋2分歩き × 2本（心拍162〜168bpm）<br>・ダウン：10分（Z2ジョグ）<br>・シューズ：Adizero Evo SL</div></details></div>
+<div class='cal-card'><div class='cal-head'><span class='day-badge'>日</span><div class='cal-meta'><div class='cal-date'>12/20 · 08:00–09:05</div><div class='cal-title'>ロング Zone 2（65分）</div></div><span class='cat-pill cat-long'>ロング走</span></div><details class='cal-details'><summary>メニュー詳細を見る</summary><div class='cal-desc'>【第2週・ロングZ2】ロング Zone 2 ラン 65分（約9.8km）<br>・ペース目安：屋外 6&#x27;35&quot;〜6&#x27;40&quot;/km｜室内 9.0km/h（傾斜1.0%）<br>・目標心拍：屋外 138〜145bpm｜室内 143〜152bpm<br>・シューズ：Nike ボメロ プラス</div></details></div></div>
       </div>
       <div class="card">
         <div class="sec-head"><h2>コーチング所見</h2></div>
         <ul class="insights"><li>直近ロング走（12/05）は 10.01km を平均 6:39/km（目標 5&#x27;30&quot;/km まであと +69秒/km）。まずは10kmを走り切れたことが大きな前進です。</li>
 <li>現在の VO2max は 42.4。ハーフ 5&#x27;30&quot;/km（約1:56）の目安（45〜47）に向けて、12月は有酸素ジョグの継続と距離耐性づくりに集中しましょう。</li>
 <li>直近で睡眠 5.4 時間の日がありました。強い練習の翌日は 7 時間以上の睡眠を優先し、回復を最大化しましょう。</li></ul>
+        <details class="full-sched" style="margin-top:16px;">
+          <summary>全スケジュール（〜3/13 本番：62 件）を開く</summary>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead><tr><th>日付</th><th>時間</th><th>種別</th><th>メニュー</th></tr></thead>
+              <tbody><tr><td class='num-col'>12/09 (水)</td><td class='num-col'>18:30–19:15</td><td><span class='cat-pill cat-key'>ノルウェー式</span></td><td>ノルウェー式 4×3本（43分）</td></tr>
+<tr><td class='num-col'>12/10 (木)</td><td class='num-col'>18:30–19:15</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 45分</td></tr>
+<tr><td class='num-col'>12/12 (土)</td><td class='num-col'>08:00–09:00</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 45分＋流し3本</td></tr>
+<tr><td class='num-col'>12/13 (日)</td><td class='num-col'>08:00–09:00</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（60分）</td></tr>
+<tr><td class='num-col'>12/16 (水)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-key'>ノルウェー式</span></td><td>ノルウェー式 4×4本（50分）</td></tr>
+<tr><td class='num-col'>12/17 (木)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 50分</td></tr>
+<tr><td class='num-col'>12/19 (土)</td><td class='num-col'>08:00–08:50</td><td><span class='cat-pill cat-key'>閾値・ペース</span></td><td>閾値走 10分×2本（47分）</td></tr>
+<tr><td class='num-col'>12/20 (日)</td><td class='num-col'>08:00–09:05</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（65分）</td></tr>
+<tr><td class='num-col'>12/23 (水)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-key'>ノルウェー式</span></td><td>ノルウェー式 4×4本（50分）</td></tr>
+<tr><td class='num-col'>12/24 (木)</td><td class='num-col'>07:30–08:15</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 45分</td></tr>
+<tr><td class='num-col'>12/26 (土)</td><td class='num-col'>08:00–09:00</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 50分＋流し4本</td></tr>
+<tr><td class='num-col'>12/27 (日)</td><td class='num-col'>08:00–09:10</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（70分）</td></tr>
+<tr><td class='num-col'>12/30 (水)</td><td class='num-col'>18:30–19:15</td><td><span class='cat-pill cat-key'>閾値・ペース</span></td><td>閾値走 8分×2本（43分）</td></tr>
+<tr><td class='num-col'>12/31 (木)</td><td class='num-col'>08:30–09:15</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 45分</td></tr>
+<tr><td class='num-col'>01/01 (金)</td><td class='num-col'>07:00–07:45</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>元旦日の出ラン Zone 2（45分）</td></tr>
+<tr><td class='num-col'>01/03 (日)</td><td class='num-col'>08:00–09:00</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（60分）</td></tr>
+<tr><td class='num-col'>01/04 (月)</td><td class='num-col'>18:30–19:05</td><td><span class='cat-pill cat-rec'>リカバリー</span></td><td>リカバリー走 35分</td></tr>
+<tr><td class='num-col'>01/06 (水)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-key'>ノルウェー式</span></td><td>ノルウェー式 4×4本（50分）</td></tr>
+<tr><td class='num-col'>01/07 (木)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 50分</td></tr>
+<tr><td class='num-col'>01/09 (土)</td><td class='num-col'>08:00–09:00</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 50分＋流し4本</td></tr>
+<tr><td class='num-col'>01/10 (日)</td><td class='num-col'>08:00–09:15</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（75分）</td></tr>
+<tr><td class='num-col'>01/11 (月)</td><td class='num-col'>18:30–19:10</td><td><span class='cat-pill cat-rec'>リカバリー</span></td><td>リカバリー走 40分</td></tr>
+<tr><td class='num-col'>01/13 (水)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-key'>ノルウェー式</span></td><td>ノルウェー式 4×4本（50分）</td></tr>
+<tr><td class='num-col'>01/14 (木)</td><td class='num-col'>18:30–19:25</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 55分</td></tr>
+<tr><td class='num-col'>01/16 (土)</td><td class='num-col'>08:00–09:00</td><td><span class='cat-pill cat-key'>閾値・ペース</span></td><td>閾値走 10分×3本（59分）</td></tr>
+<tr><td class='num-col'>01/17 (日)</td><td class='num-col'>08:00–09:20</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（80分）</td></tr>
+<tr><td class='num-col'>01/18 (月)</td><td class='num-col'>18:30–19:10</td><td><span class='cat-pill cat-rec'>リカバリー</span></td><td>リカバリー走 40分</td></tr>
+<tr><td class='num-col'>01/20 (水)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-key'>ノルウェー式</span></td><td>ノルウェー式 4×4本（50分）</td></tr>
+<tr><td class='num-col'>01/21 (木)</td><td class='num-col'>18:30–19:25</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 55分</td></tr>
+<tr><td class='num-col'>01/23 (土)</td><td class='num-col'>08:00–09:05</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 55分＋流し4本</td></tr>
+<tr><td class='num-col'>01/24 (日)</td><td class='num-col'>08:00–09:25</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（85分）</td></tr>
+<tr><td class='num-col'>01/27 (水)</td><td class='num-col'>18:30–19:15</td><td><span class='cat-pill cat-key'>ノルウェー式</span></td><td>ノルウェー式 4×3本（43分）</td></tr>
+<tr><td class='num-col'>01/28 (木)</td><td class='num-col'>18:30–19:15</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 45分</td></tr>
+<tr><td class='num-col'>01/30 (土)</td><td class='num-col'>08:00–08:50</td><td><span class='cat-pill cat-key'>閾値・ペース</span></td><td>閾値走 10分×2本（47分）</td></tr>
+<tr><td class='num-col'>01/31 (日)</td><td class='num-col'>08:00–09:05</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（65分）</td></tr>
+<tr><td class='num-col'>02/01 (月)</td><td class='num-col'>18:30–19:10</td><td><span class='cat-pill cat-rec'>リカバリー</span></td><td>リカバリー走 40分</td></tr>
+<tr><td class='num-col'>02/03 (水)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-key'>ノルウェー式</span></td><td>ノルウェー式 4×4本（50分）</td></tr>
+<tr><td class='num-col'>02/04 (木)</td><td class='num-col'>18:30–19:25</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 55分</td></tr>
+<tr><td class='num-col'>02/06 (土)</td><td class='num-col'>08:00–09:05</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 55分＋流し4本</td></tr>
+<tr><td class='num-col'>02/07 (日)</td><td class='num-col'>08:00–09:30</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（90分）</td></tr>
+<tr><td class='num-col'>02/08 (月)</td><td class='num-col'>18:30–19:15</td><td><span class='cat-pill cat-rec'>リカバリー</span></td><td>リカバリー走 45分</td></tr>
+<tr><td class='num-col'>02/10 (水)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-key'>ノルウェー式</span></td><td>ノルウェー式 4×4本（50分）</td></tr>
+<tr><td class='num-col'>02/11 (木)</td><td class='num-col'>08:00–09:00</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 60分</td></tr>
+<tr><td class='num-col'>02/13 (土)</td><td class='num-col'>08:00–09:05</td><td><span class='cat-pill cat-key'>閾値・ペース</span></td><td>閾値走 12分×3本（65分）</td></tr>
+<tr><td class='num-col'>02/14 (日)</td><td class='num-col'>08:00–09:30</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（90分）</td></tr>
+<tr><td class='num-col'>02/15 (月)</td><td class='num-col'>18:30–19:15</td><td><span class='cat-pill cat-rec'>リカバリー</span></td><td>リカバリー走 45分</td></tr>
+<tr><td class='num-col'>02/17 (水)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-key'>ノルウェー式</span></td><td>ノルウェー式 4×4本（50分）</td></tr>
+<tr><td class='num-col'>02/18 (木)</td><td class='num-col'>18:30–19:30</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 60分</td></tr>
+<tr><td class='num-col'>02/20 (土)</td><td class='num-col'>08:00–09:05</td><td><span class='cat-pill cat-key'>閾値・ペース</span></td><td>本番ペース確認走 8km</td></tr>
+<tr><td class='num-col'>02/21 (日)</td><td class='num-col'>08:00–09:20</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（80分）</td></tr>
+<tr><td class='num-col'>02/22 (月)</td><td class='num-col'>18:30–19:10</td><td><span class='cat-pill cat-rec'>リカバリー</span></td><td>リカバリー走 40分</td></tr>
+<tr><td class='num-col'>02/24 (水)</td><td class='num-col'>18:30–19:15</td><td><span class='cat-pill cat-key'>ノルウェー式</span></td><td>ノルウェー式 4×3本（43分）</td></tr>
+<tr><td class='num-col'>02/25 (木)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 50分</td></tr>
+<tr><td class='num-col'>02/27 (土)</td><td class='num-col'>08:00–09:00</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 50分＋流し4本</td></tr>
+<tr><td class='num-col'>02/28 (日)</td><td class='num-col'>08:00–09:15</td><td><span class='cat-pill cat-long'>ロング走</span></td><td>ロング Zone 2（75分）</td></tr>
+<tr><td class='num-col'>03/03 (水)</td><td class='num-col'>18:30–19:20</td><td><span class='cat-pill cat-key'>閾値・ペース</span></td><td>閾値走 10分×2本（47分）</td></tr>
+<tr><td class='num-col'>03/04 (木)</td><td class='num-col'>18:30–19:10</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 40分</td></tr>
+<tr><td class='num-col'>03/06 (土)</td><td class='num-col'>08:00–08:45</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 40分＋流し3本</td></tr>
+<tr><td class='num-col'>03/07 (日)</td><td class='num-col'>08:00–08:50</td><td><span class='cat-pill cat-z2'>Zone 2</span></td><td>Zone 2 ジョグ 50分</td></tr>
+<tr><td class='num-col'>03/10 (水)</td><td class='num-col'>18:30–19:00</td><td><span class='cat-pill cat-key'>閾値・ペース</span></td><td>最終刺激入れ 2km（計約5km）</td></tr>
+<tr><td class='num-col'>03/11 (木)</td><td class='num-col'>18:30–18:55</td><td><span class='cat-pill cat-rec'>リカバリー</span></td><td>超軽めジョグ 25分</td></tr>
+<tr><td class='num-col'>03/13 (土)</td><td class='num-col'>09:00–11:00</td><td><span class='cat-pill cat-race'>本番</span></td><td>🏁 第55回 天草パールラインマラソン（ハーフ 21.0975km）</td></tr></tbody>
+            </table>
+          </div>
+        </details>
       </div>
     </section>
 

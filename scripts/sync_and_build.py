@@ -23,11 +23,20 @@ PLANS_DIR = ROOT_DIR / "plans"
 DASHBOARD_HTML_PATH = DOCS_DIR / "index.html"
 LATEST_REPORT_PATH = DOCS_DIR / "latest.md"
 ROADMAP_MD_PATH = PLANS_DIR / "roadmap.md"
+PLAN_JSON_PATH = ROOT_DIR / "plan" / "schedule_2027.json"
 
 
 def load_config() -> dict[str, Any]:
     with CONFIG_PATH.open("r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def load_schedule() -> list[dict[str, Any]]:
+    if not PLAN_JSON_PATH.exists():
+        return []
+    with PLAN_JSON_PATH.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+    return data.get("events", [])
 
 
 def run_cmd(cmd: list[str]) -> str:
@@ -574,7 +583,47 @@ def svg_roadmap_diagram(today: dt.date, target_prime: str) -> str:
     return "\n".join(parts)
 
 
-def render_html(cfg: dict[str, Any], history: dict[str, Any]) -> str:
+def category_badge_class(category: str) -> str:
+    if category == "本番":
+        return "cat-race"
+    if category in ("ノルウェー式", "閾値・ペース"):
+        return "cat-key"
+    if category == "ロング走":
+        return "cat-long"
+    if category == "リカバリー":
+        return "cat-rec"
+    return "cat-z2"
+
+
+def render_schedule_cards(events: list[dict[str, Any]]) -> str:
+    if not events:
+        return "<div class='menu-detail'>カレンダー予定が未同期です。<code>python3 scripts/sync_calendar.py --pull</code> を実行してください。</div>"
+    cards: list[str] = []
+    for ev in events:
+        date_disp = ev["date"][5:].replace("-", "/")
+        cat = ev.get("category", "トレーニング")
+        cls = category_badge_class(cat)
+        title_clean = ev["title"].replace("【ラン】", "").replace("【本番】", "🏁 ").strip()
+        desc_lines = [html.escape(line.strip()) for line in (ev.get("description") or "").splitlines() if line.strip()]
+        desc_html = "<br>".join(desc_lines)
+        cards.append(
+            f"<div class='cal-card'>"
+            f"<div class='cal-head'>"
+            f"<span class='day-badge'>{html.escape(ev.get('weekday', ''))}</span>"
+            f"<div class='cal-meta'>"
+            f"<div class='cal-date'>{html.escape(date_disp)} · {html.escape(ev.get('time_label', ''))}</div>"
+            f"<div class='cal-title'>{html.escape(title_clean)}</div>"
+            f"</div>"
+            f"<span class='cat-pill {cls}'>{html.escape(cat)}</span>"
+            f"</div>"
+            f"<details class='cal-details'><summary>メニュー詳細を見る</summary>"
+            f"<div class='cal-desc'>{desc_html}</div></details>"
+            f"</div>"
+        )
+    return "\n".join(cards)
+
+
+def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: list[dict[str, Any]]) -> str:
     summary = history["summary"]
     daily_list = sorted(history["daily"].values(), key=lambda d: d["date"])
     workouts_list = sorted(history["workouts"].values(), key=lambda w: (w["date"], w["duration_sec"]))
@@ -601,6 +650,16 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any]) -> str:
     latest_w = workouts_list[-1] if workouts_list else None
 
     weekly_menu, insights = build_coaching_advice(cfg, summary, daily_list, workouts_list)
+    today_iso = today.isoformat()
+    upcoming_events = [ev for ev in schedule_events if ev["date"] >= today_iso]
+    near_events = upcoming_events[:8]
+    all_schedule_rows = "\n".join(
+        f"<tr><td class='num-col'>{html.escape(ev['date'][5:].replace('-', '/'))} ({html.escape(ev.get('weekday', ''))})</td>"
+        f"<td class='num-col'>{html.escape(ev.get('time_label', ''))}</td>"
+        f"<td><span class='cat-pill {category_badge_class(ev.get('category', ''))}'>{html.escape(ev.get('category', ''))}</span></td>"
+        f"<td>{html.escape(ev['title'].replace('【ラン】', '').replace('【本番】', '🏁 ').strip())}</td></tr>"
+        for ev in upcoming_events
+    )
 
     icon_svg = (
         "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E"
@@ -619,12 +678,14 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any]) -> str:
         for w in reversed(workouts_list)
     )
 
-    menu_html = "\n".join(
-        f"<div class='menu-item'><span class='day-badge'>{html.escape(m['day'])}</span>"
-        f"<div><div class='menu-title'>{html.escape(m['title'])}</div>"
-        f"<div class='menu-detail'>{html.escape(m['detail'])}</div></div></div>"
-        for m in weekly_menu
-    )
+    menu_html = render_schedule_cards(near_events)
+    if not near_events:
+        menu_html = "\n".join(
+            f"<div class='menu-item'><span class='day-badge'>{html.escape(m['day'])}</span>"
+            f"<div><div class='menu-title'>{html.escape(m['title'])}</div>"
+            f"<div class='menu-detail'>{html.escape(m['detail'])}</div></div></div>"
+            for m in weekly_menu
+        )
 
     insights_html = "\n".join(f"<li>{html.escape(line)}</li>" for line in insights)
 
@@ -745,6 +806,20 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any]) -> str:
     .menu-title {{ font-size: 13.5px; font-weight: 600; }}
     .menu-detail {{ font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }}
     .insights {{ margin: 0; padding-left: 18px; display: grid; gap: 9px; font-size: 13px; color: #E5E5EA; }}
+    .cal-card {{ background: var(--surface-2); border-radius: 13px; padding: 11px 12px; display: grid; gap: 6px; }}
+    .cal-head {{ display: flex; align-items: center; gap: 10px; }}
+    .cal-meta {{ flex: 1; min-width: 0; }}
+    .cal-date {{ font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }}
+    .cal-title {{ font-size: 13.5px; font-weight: 600; color: var(--text); }}
+    .cat-pill {{ font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }}
+    .cat-key {{ background: rgba(255, 55, 95, 0.16); color: #FF6482; }}
+    .cat-long {{ background: rgba(191, 90, 242, 0.16); color: #DA8FFF; }}
+    .cat-z2 {{ background: rgba(10, 132, 255, 0.16); color: #64D2FF; }}
+    .cat-rec {{ background: rgba(152, 152, 157, 0.18); color: #AEAEB2; }}
+    .cat-race {{ background: rgba(48, 209, 88, 0.2); color: var(--green); }}
+    .cal-details summary {{ font-size: 11.5px; color: var(--blue); cursor: pointer; user-select: none; }}
+    .cal-desc {{ margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 12px; color: #D1D1D6; line-height: 1.55; }}
+    .full-sched summary {{ font-size: 13px; font-weight: 600; color: var(--blue); cursor: pointer; }}
     .table-wrap {{ overflow-x: auto; }}
     table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
     th, td {{ padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }}
@@ -846,12 +921,24 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any]) -> str:
 
     <section class="two-col">
       <div class="card">
-        <div class="sec-head"><h2>今週のおすすめメニュー</h2></div>
+        <div class="sec-head">
+          <h2>直近の予定メニュー</h2>
+          <span class="sec-meta">Google カレンダー同期 · {len(upcoming_events)} 件</span>
+        </div>
         <div class="menu-list">{menu_html}</div>
       </div>
       <div class="card">
         <div class="sec-head"><h2>コーチング所見</h2></div>
         <ul class="insights">{insights_html}</ul>
+        <details class="full-sched" style="margin-top:16px;">
+          <summary>全スケジュール（〜3/13 本番：{len(upcoming_events)} 件）を開く</summary>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead><tr><th>日付</th><th>時間</th><th>種別</th><th>メニュー</th></tr></thead>
+              <tbody>{all_schedule_rows}</tbody>
+            </table>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -875,7 +962,7 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any]) -> str:
 """
 
 
-def render_markdown_outputs(cfg: dict[str, Any], history: dict[str, Any]) -> tuple[str, str]:
+def render_markdown_outputs(cfg: dict[str, Any], history: dict[str, Any], schedule_events: list[dict[str, Any]]) -> tuple[str, str]:
     summary = history["summary"]
     workouts_list = sorted(history["workouts"].values(), key=lambda w: w["date"], reverse=True)
     daily_list = sorted(history["daily"].values(), key=lambda d: d["date"], reverse=True)
@@ -883,6 +970,7 @@ def render_markdown_outputs(cfg: dict[str, Any], history: dict[str, Any]) -> tup
     days_left = max((dt.date.fromisoformat(cfg["race_date"]) - today).days, 0)
     target_prime = format_pace_prime(cfg["target_pace_min_per_km"])
     total_run_km = sum(w["distance_km"] for w in workouts_list)
+    upcoming = [ev for ev in schedule_events if ev["date"] >= today.isoformat()]
 
     roadmap_md = f"""# {cfg['race_name']} ロードマップ（{cfg['athlete_name']}）
 
@@ -897,6 +985,14 @@ flowchart LR
   P2 --> P3["Phase 3: 2月<br/>ペース定着・週35-45km<br/>{target_prime}閾値・18-20km"]
   P3 --> P4["Phase 4: 3月<br/>調整・3/13本番<br/>目標 {target_prime}/km"]
 ```
+
+## 直近の予定メニュー（Google カレンダー連携）
+| 日付 | 時間 | 種別 | メニュー |
+|---|---|---|---|
+""" + "\n".join(
+        f"| {ev['date']} ({ev.get('weekday', '')}) | {ev.get('time_label', '')} | {ev.get('category', '')} | {ev['title']} |"
+        for ev in upcoming[:8]
+    ) + """
 
 ## 直近ワークアウト
 | 日付 | 距離 | 時間 | 平均ペース | 平均/最大HR |
@@ -932,10 +1028,11 @@ def main() -> None:
     parsed = parse_muse_markdown(raw_text, cfg["athlete_name"])
     history = merge_history(parsed, drive_meta)
 
+    schedule_events = load_schedule()
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     PLANS_DIR.mkdir(parents=True, exist_ok=True)
-    DASHBOARD_HTML_PATH.write_text(render_html(cfg, history), encoding="utf-8")
-    roadmap_md, latest_md = render_markdown_outputs(cfg, history)
+    DASHBOARD_HTML_PATH.write_text(render_html(cfg, history, schedule_events), encoding="utf-8")
+    roadmap_md, latest_md = render_markdown_outputs(cfg, history, schedule_events)
     ROADMAP_MD_PATH.write_text(roadmap_md, encoding="utf-8")
     LATEST_REPORT_PATH.write_text(latest_md, encoding="utf-8")
 
