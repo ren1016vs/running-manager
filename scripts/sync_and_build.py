@@ -546,41 +546,29 @@ def svg_condition_chart(daily_list: list[dict[str, Any]]) -> str:
     return "\n".join(parts)
 
 
-def svg_roadmap_diagram(today: dt.date, target_prime: str) -> str:
+def render_roadmap_html(today: dt.date, target_prime: str) -> str:
     phases = [
-        ("Phase 1", "12月｜土台作り", "週20–25km", "有酸素ジョグ+10km", (dt.date(2026, 12, 1), dt.date(2026, 12, 31))),
-        ("Phase 2", "1月｜距離耐性", "週28–35km", "15km走・心拍150台", (dt.date(2027, 1, 1), dt.date(2027, 1, 31))),
-        ("Phase 3", "2月｜ペース定着", "週35–45km", f"{target_prime}閾値・18–20km", (dt.date(2027, 2, 1), dt.date(2027, 2, 28))),
+        ("Phase 1", "12月｜土台作り", "週 20–25 km", "有酸素ジョグ + 10km", (dt.date(2026, 12, 1), dt.date(2026, 12, 31))),
+        ("Phase 2", "1月｜距離耐性", "週 28–35 km", "15km走・心拍150台", (dt.date(2027, 1, 1), dt.date(2027, 1, 31))),
+        ("Phase 3", "2月｜ペース定着", "週 35–45 km", f"{target_prime}閾値・18–20km", (dt.date(2027, 2, 1), dt.date(2027, 2, 28))),
         ("Phase 4", "3月｜調整・本番", "テーパリング", f"3/13 ハーフ {target_prime}", (dt.date(2027, 3, 1), dt.date(2027, 3, 13))),
     ]
-    w, h = 640, 140
-    box_w, box_h = 138, 92
-    gap = 18
-    start_x = 18
-    parts = [f'<svg viewBox="0 0 {w} {h}" class="chart-svg" role="img" aria-label="目標達成ロードマップ図解">']
+    cards: list[str] = []
     for idx, (p_label, title, vol, key_session, date_range) in enumerate(phases):
-        x = start_x + idx * (box_w + gap)
-        y = 24
         active = date_range[0] <= today <= date_range[1]
-        stroke = "#0A84FF" if active else "rgba(255,255,255,0.12)"
-        fill = "#132944" if active else "#1C1C1E"
+        active_cls = " is-active" if active else ""
         badge = "NOW" if active else p_label
-        badge_bg = "#0A84FF" if active else "#2C2C2E"
-        badge_fg = "#FFFFFF" if active else "#98989D"
-        parts.append(f'<rect x="{x}" y="{y}" width="{box_w}" height="{box_h}" rx="12" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>')
-        parts.append(f'<rect x="{x + 10}" y="{y + 10}" width="50" height="18" rx="9" fill="{badge_bg}"/>')
-        parts.append(f'<text x="{x + 35}" y="{y + 22}" text-anchor="middle" font-size="10" font-weight="600" fill="{badge_fg}">{badge}</text>')
-        parts.append(f'<text x="{x + 10}" y="{y + 44}" font-size="12" font-weight="600" fill="#F5F5F7">{title}</text>')
-        parts.append(f'<text x="{x + 10}" y="{y + 62}" font-size="11" fill="#64D2FF">{vol}</text>')
-        parts.append(f'<text x="{x + 10}" y="{y + 79}" font-size="10" fill="#98989D">{key_session}</text>')
-        if idx < len(phases) - 1:
-            ax1 = x + box_w + 3
-            ax2 = x + box_w + gap - 3
-            ay = y + box_h / 2
-            parts.append(f'<line x1="{ax1}" y1="{ay}" x2="{ax2}" y2="{ay}" stroke="#48484A" stroke-width="1.5"/>')
-            parts.append(f'<polygon points="{ax2},{ay} {ax2 - 6},{ay - 4} {ax2 - 6},{ay + 4}" fill="#48484A"/>')
-    parts.append("</svg>")
-    return "\n".join(parts)
+        arrow = "<div class='rm-arrow' aria-hidden='true'></div>" if idx < len(phases) - 1 else ""
+        cards.append(
+            f"<div class='rm-step{active_cls}'>"
+            f"<div class='rm-card'>"
+            f"<span class='rm-badge'>{html.escape(badge)}</span>"
+            f"<div class='rm-title'>{html.escape(title)}</div>"
+            f"<div class='rm-vol'>{html.escape(vol)}</div>"
+            f"<div class='rm-key'>{html.escape(key_session)}</div>"
+            f"</div>{arrow}</div>"
+        )
+    return f"<div class='roadmap-grid'>{''.join(cards)}</div>"
 
 
 def category_badge_class(category: str) -> str:
@@ -677,6 +665,19 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
         f"<td class='note-cell'>{html.escape(w.get('note') or '-')}</td></tr>"
         for w in reversed(workouts_list)
     )
+    workout_cards_list: list[str] = []
+    for w in reversed(workouts_list):
+        note_html = f"<div class='wk-note'>{html.escape(w['note'])}</div>" if w.get("note") else ""
+        workout_cards_list.append(
+            f"<div class='wk-card'>"
+            f"<div class='wk-top'><span class='wk-date'>{html.escape(w['date'][5:].replace('-', '/'))}</span>"
+            f"<span class='pace-pill'>{html.escape(w['pace_str'])}/km</span></div>"
+            f"<div class='wk-main'><strong>{w['distance_km']:.2f} km</strong>"
+            f"<span>{html.escape(w['duration_str'])}</span>"
+            f"<span>HR {w.get('avg_hr') or '-'}/{w.get('max_hr') or '-'}</span></div>"
+            f"{note_html}</div>"
+        )
+    workout_cards = "\n".join(workout_cards_list)
 
     menu_html = render_schedule_cards(near_events)
     if not near_events:
@@ -719,7 +720,7 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
     * {{ box-sizing: border-box; -webkit-font-smoothing: antialiased; }}
     body {{
       margin: 0;
-      padding: 0 0 44px;
+      padding: 0 0 max(44px, env(safe-area-inset-bottom));
       background: radial-gradient(1200px 420px at 50% -120px, rgba(10, 132, 255, 0.14), transparent 70%), var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Hiragino Sans", sans-serif;
@@ -736,7 +737,7 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
       padding: max(10px, env(safe-area-inset-top)) 16px 10px;
     }}
     .topbar-inner {{
-      max-width: 960px;
+      max-width: 1200px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -756,16 +757,16 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }}
-    .wrap {{ max-width: 960px; margin: 16px auto 0; padding: 0 14px; display: grid; gap: 14px; }}
+    .wrap {{ max-width: 1200px; margin: 14px auto 0; padding: 0 12px; display: grid; gap: 12px; }}
     .hero {{
       background: linear-gradient(180deg, #1C1C1E 0%, #141416 100%);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 20px;
+      padding: 18px;
     }}
-    .hero-top {{ display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }}
-    .eyebrow {{ font-size: 12px; font-weight: 600; color: var(--blue); letter-spacing: 0.02em; }}
-    h1 {{ margin: 4px 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }}
+    .hero-top {{ display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }}
+    .eyebrow {{ font-size: 11.5px; font-weight: 600; color: var(--blue); letter-spacing: 0.02em; }}
+    h1 {{ margin: 4px 0 4px; font-size: clamp(19px, 2.5vw, 24px); font-weight: 700; letter-spacing: -0.02em; }}
     .sub {{ color: var(--muted); font-size: 13px; }}
     .countdown {{
       background: var(--surface-2);
@@ -780,33 +781,42 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
     .progress-bar {{ margin-top: 16px; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }}
     .progress-fill {{ height: 100%; width: {progress_pct:.1f}%; background: linear-gradient(90deg, var(--blue), var(--green)); border-radius: 999px; }}
     .kpi-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }}
-    @media (min-width: 680px) {{ .kpi-grid {{ grid-template-columns: repeat(3, 1fr); }} }}
     .card {{
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 16px;
+      padding: 14px;
     }}
-    .kpi-label {{ font-size: 12px; font-weight: 500; color: var(--muted); }}
-    .kpi-val {{ font-size: 25px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }}
-    .kpi-sub {{ font-size: 11.5px; color: var(--teal); margin-top: 4px; font-variant-numeric: tabular-nums; }}
+    .kpi-label {{ font-size: 11.5px; font-weight: 500; color: var(--muted); }}
+    .kpi-val {{ font-size: clamp(20px, 2.6vw, 26px); font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }}
+    .kpi-sub {{ font-size: 11px; color: var(--teal); margin-top: 4px; font-variant-numeric: tabular-nums; }}
     .kpi-val.accent-blue {{ color: var(--blue); }}
     .kpi-val.accent-green {{ color: var(--green); }}
     .kpi-val.accent-orange {{ color: var(--orange); }}
     .kpi-val.accent-purple {{ color: var(--purple); }}
     .sec-head {{ display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }}
-    h2 {{ margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }}
+    h2 {{ margin: 0; font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; }}
     .sec-meta {{ font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }}
     .chart-svg {{ width: 100%; height: auto; display: block; }}
-    .two-col {{ display: grid; gap: 14px; }}
-    @media (min-width: 720px) {{ .two-col {{ grid-template-columns: 1fr 1fr; }} }}
+    .charts-grid {{ display: grid; gap: 12px; }}
+    .two-col {{ display: grid; gap: 12px; }}
+    .roadmap-grid {{ display: grid; grid-template-columns: 1fr; gap: 8px; }}
+    .rm-step {{ display: flex; flex-direction: column; align-items: stretch; gap: 6px; }}
+    .rm-card {{ background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px 14px; flex: 1; }}
+    .rm-step.is-active .rm-card {{ background: #132944; border-color: var(--blue); }}
+    .rm-badge {{ display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #3A3A3C; color: #D1D1D6; margin-bottom: 6px; }}
+    .rm-step.is-active .rm-badge {{ background: var(--blue); color: #FFFFFF; }}
+    .rm-title {{ font-size: 13.5px; font-weight: 600; color: var(--text); }}
+    .rm-vol {{ font-size: 12px; font-weight: 600; color: var(--teal); margin-top: 2px; }}
+    .rm-key {{ font-size: 11.5px; color: var(--muted); margin-top: 2px; }}
+    .rm-arrow {{ align-self: center; width: 12px; height: 12px; border-right: 2px solid #48484A; border-bottom: 2px solid #48484A; transform: rotate(45deg); margin: 0 0 2px; }}
     .menu-list {{ display: grid; gap: 8px; }}
-    .menu-item {{ display: flex; gap: 12px; align-items: center; background: var(--surface-2); border-radius: 12px; padding: 11px 12px; }}
-    .day-badge {{ width: 30px; height: 30px; border-radius: 9px; background: rgba(10, 132, 255, 0.18); color: var(--blue); font-weight: 700; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }}
+    .menu-item {{ display: flex; gap: 12px; align-items: center; background: var(--surface-2); border-radius: 12px; padding: 11px 12px; min-height: 44px; }}
+    .day-badge {{ width: 32px; height: 32px; border-radius: 9px; background: rgba(10, 132, 255, 0.18); color: var(--blue); font-weight: 700; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }}
     .menu-title {{ font-size: 13.5px; font-weight: 600; }}
     .menu-detail {{ font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }}
     .insights {{ margin: 0; padding-left: 18px; display: grid; gap: 9px; font-size: 13px; color: #E5E5EA; }}
-    .cal-card {{ background: var(--surface-2); border-radius: 13px; padding: 11px 12px; display: grid; gap: 6px; }}
+    .cal-card {{ background: var(--surface-2); border-radius: 13px; padding: 12px; display: grid; gap: 6px; }}
     .cal-head {{ display: flex; align-items: center; gap: 10px; }}
     .cal-meta {{ flex: 1; min-width: 0; }}
     .cal-date {{ font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }}
@@ -817,10 +827,16 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
     .cat-z2 {{ background: rgba(10, 132, 255, 0.16); color: #64D2FF; }}
     .cat-rec {{ background: rgba(152, 152, 157, 0.18); color: #AEAEB2; }}
     .cat-race {{ background: rgba(48, 209, 88, 0.2); color: var(--green); }}
-    .cal-details summary {{ font-size: 11.5px; color: var(--blue); cursor: pointer; user-select: none; }}
-    .cal-desc {{ margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 12px; color: #D1D1D6; line-height: 1.55; }}
-    .full-sched summary {{ font-size: 13px; font-weight: 600; color: var(--blue); cursor: pointer; }}
-    .table-wrap {{ overflow-x: auto; }}
+    .cal-details summary, .full-sched summary {{ min-height: 36px; display: flex; align-items: center; font-size: 12px; font-weight: 600; color: var(--blue); cursor: pointer; user-select: none; }}
+    .cal-desc {{ margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: #D1D1D6; line-height: 1.55; }}
+    .workout-cards {{ display: grid; gap: 8px; }}
+    .wk-card {{ background: var(--surface-2); border-radius: 12px; padding: 11px 12px; display: grid; gap: 4px; }}
+    .wk-top {{ display: flex; justify-content: space-between; align-items: center; }}
+    .wk-date {{ font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }}
+    .wk-main {{ display: flex; gap: 12px; align-items: baseline; font-size: 13px; color: #E5E5EA; font-variant-numeric: tabular-nums; }}
+    .wk-main strong {{ font-size: 16px; color: var(--text); }}
+    .wk-note {{ font-size: 11.5px; color: var(--muted); }}
+    .table-wrap {{ display: none; overflow-x: auto; }}
     table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
     th, td {{ padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }}
     th {{ color: var(--muted); font-weight: 500; font-size: 11.5px; }}
@@ -828,6 +844,26 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
     .pace-pill {{ background: rgba(255, 159, 10, 0.15); color: var(--orange); padding: 3px 8px; border-radius: 999px; font-weight: 600; font-size: 12px; }}
     .note-cell {{ white-space: normal; min-width: 150px; color: var(--muted); font-size: 12px; }}
     footer {{ text-align: center; font-size: 11px; color: var(--tertiary); padding-top: 6px; }}
+
+    @media (min-width: 680px) {{
+      .wrap {{ padding: 0 20px; gap: 14px; margin-top: 18px; }}
+      .card {{ padding: 16px 18px; }}
+      .kpi-grid {{ grid-template-columns: repeat(3, 1fr); gap: 12px; }}
+      .two-col {{ grid-template-columns: 1fr 1fr; gap: 14px; }}
+      .roadmap-grid {{ grid-template-columns: repeat(2, 1fr); gap: 10px; }}
+      .rm-arrow {{ display: none; }}
+      .workout-cards {{ display: none; }}
+      .table-wrap {{ display: block; }}
+    }}
+
+    @media (min-width: 1024px) {{
+      .wrap {{ padding: 0 24px; gap: 16px; }}
+      .charts-grid {{ grid-template-columns: 1fr 1fr; gap: 16px; }}
+      .two-col {{ grid-template-columns: 1.15fr 0.85fr; gap: 16px; }}
+      .roadmap-grid {{ grid-template-columns: repeat(4, 1fr); gap: 10px; }}
+      .rm-step {{ flex-direction: row; align-items: center; gap: 8px; }}
+      .rm-arrow {{ display: block; flex-shrink: 0; width: 10px; height: 10px; border-right: 2px solid #48484A; border-top: 2px solid #48484A; border-bottom: none; transform: rotate(45deg); margin: 0; }}
+    }}
   </style>
 </head>
 <body>
@@ -887,20 +923,22 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
       </div>
     </section>
 
-    <section class="card">
-      <div class="sec-head">
-        <h2>ランニング距離 ＆ 平均ペース推移</h2>
-        <span class="sec-meta">累計 {total_run_km:.2f} km · 目標ライン {html.escape(target_prime)}/km</span>
+    <section class="charts-grid">
+      <div class="card">
+        <div class="sec-head">
+          <h2>ランニング距離 ＆ 平均ペース推移</h2>
+          <span class="sec-meta">累計 {total_run_km:.2f} km · 目標 {html.escape(target_prime)}/km</span>
+        </div>
+        {svg_distance_pace_chart(workouts_list, target_pace)}
       </div>
-      {svg_distance_pace_chart(workouts_list, target_pace)}
-    </section>
 
-    <section class="card">
-      <div class="sec-head">
-        <h2>心拍ゾーン推移</h2>
-        <span class="sec-meta">有酸素ベース帯 140–160 bpm</span>
+      <div class="card">
+        <div class="sec-head">
+          <h2>心拍ゾーン推移</h2>
+          <span class="sec-meta">有酸素ベース帯 140–160 bpm</span>
+        </div>
+        {svg_hr_chart(workouts_list)}
       </div>
-      {svg_hr_chart(workouts_list)}
     </section>
 
     <section class="card">
@@ -916,7 +954,7 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
         <h2>{html.escape(target_prime)}/km 達成 4フェーズロードマップ</h2>
         <span class="sec-meta">2026.12 – 2027.03</span>
       </div>
-      {svg_roadmap_diagram(today, target_prime)}
+      {render_roadmap_html(today, target_prime)}
     </section>
 
     <section class="two-col">
@@ -947,6 +985,7 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
         <h2>ワークアウト履歴</h2>
         <span class="sec-meta">全 {total_runs} 件 · 合計 {total_run_km:.2f} km</span>
       </div>
+      <div class="workout-cards">{workout_cards}</div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>日付</th><th>距離</th><th>時間</th><th>ペース</th><th>平均/最大HR</th><th>メモ</th></tr></thead>

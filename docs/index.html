@@ -28,7 +28,7 @@
     * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
     body {
       margin: 0;
-      padding: 0 0 44px;
+      padding: 0 0 max(44px, env(safe-area-inset-bottom));
       background: radial-gradient(1200px 420px at 50% -120px, rgba(10, 132, 255, 0.14), transparent 70%), var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Hiragino Sans", sans-serif;
@@ -45,7 +45,7 @@
       padding: max(10px, env(safe-area-inset-top)) 16px 10px;
     }
     .topbar-inner {
-      max-width: 960px;
+      max-width: 1200px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -65,16 +65,16 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .wrap { max-width: 960px; margin: 16px auto 0; padding: 0 14px; display: grid; gap: 14px; }
+    .wrap { max-width: 1200px; margin: 14px auto 0; padding: 0 12px; display: grid; gap: 12px; }
     .hero {
       background: linear-gradient(180deg, #1C1C1E 0%, #141416 100%);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 20px;
+      padding: 18px;
     }
-    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .eyebrow { font-size: 12px; font-weight: 600; color: var(--blue); letter-spacing: 0.02em; }
-    h1 { margin: 4px 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .eyebrow { font-size: 11.5px; font-weight: 600; color: var(--blue); letter-spacing: 0.02em; }
+    h1 { margin: 4px 0 4px; font-size: clamp(19px, 2.5vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
     .sub { color: var(--muted); font-size: 13px; }
     .countdown {
       background: var(--surface-2);
@@ -89,33 +89,42 @@
     .progress-bar { margin-top: 16px; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; width: 13.4%; background: linear-gradient(90deg, var(--blue), var(--green)); border-radius: 999px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (min-width: 680px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 16px;
+      padding: 14px;
     }
-    .kpi-label { font-size: 12px; font-weight: 500; color: var(--muted); }
-    .kpi-val { font-size: 25px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 11.5px; color: var(--teal); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-label { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+    .kpi-val { font-size: clamp(20px, 2.6vw, 26px); font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: var(--teal); margin-top: 4px; font-variant-numeric: tabular-nums; }
     .kpi-val.accent-blue { color: var(--blue); }
     .kpi-val.accent-green { color: var(--green); }
     .kpi-val.accent-orange { color: var(--orange); }
     .kpi-val.accent-purple { color: var(--purple); }
     .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    h2 { margin: 0; font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; }
     .sec-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .chart-svg { width: 100%; height: auto; display: block; }
-    .two-col { display: grid; gap: 14px; }
-    @media (min-width: 720px) { .two-col { grid-template-columns: 1fr 1fr; } }
+    .charts-grid { display: grid; gap: 12px; }
+    .two-col { display: grid; gap: 12px; }
+    .roadmap-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .rm-step { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+    .rm-card { background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px 14px; flex: 1; }
+    .rm-step.is-active .rm-card { background: #132944; border-color: var(--blue); }
+    .rm-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #3A3A3C; color: #D1D1D6; margin-bottom: 6px; }
+    .rm-step.is-active .rm-badge { background: var(--blue); color: #FFFFFF; }
+    .rm-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .rm-vol { font-size: 12px; font-weight: 600; color: var(--teal); margin-top: 2px; }
+    .rm-key { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .rm-arrow { align-self: center; width: 12px; height: 12px; border-right: 2px solid #48484A; border-bottom: 2px solid #48484A; transform: rotate(45deg); margin: 0 0 2px; }
     .menu-list { display: grid; gap: 8px; }
-    .menu-item { display: flex; gap: 12px; align-items: center; background: var(--surface-2); border-radius: 12px; padding: 11px 12px; }
-    .day-badge { width: 30px; height: 30px; border-radius: 9px; background: rgba(10, 132, 255, 0.18); color: var(--blue); font-weight: 700; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }
+    .menu-item { display: flex; gap: 12px; align-items: center; background: var(--surface-2); border-radius: 12px; padding: 11px 12px; min-height: 44px; }
+    .day-badge { width: 32px; height: 32px; border-radius: 9px; background: rgba(10, 132, 255, 0.18); color: var(--blue); font-weight: 700; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }
     .menu-title { font-size: 13.5px; font-weight: 600; }
     .menu-detail { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .insights { margin: 0; padding-left: 18px; display: grid; gap: 9px; font-size: 13px; color: #E5E5EA; }
-    .cal-card { background: var(--surface-2); border-radius: 13px; padding: 11px 12px; display: grid; gap: 6px; }
+    .cal-card { background: var(--surface-2); border-radius: 13px; padding: 12px; display: grid; gap: 6px; }
     .cal-head { display: flex; align-items: center; gap: 10px; }
     .cal-meta { flex: 1; min-width: 0; }
     .cal-date { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -126,10 +135,16 @@
     .cat-z2 { background: rgba(10, 132, 255, 0.16); color: #64D2FF; }
     .cat-rec { background: rgba(152, 152, 157, 0.18); color: #AEAEB2; }
     .cat-race { background: rgba(48, 209, 88, 0.2); color: var(--green); }
-    .cal-details summary { font-size: 11.5px; color: var(--blue); cursor: pointer; user-select: none; }
-    .cal-desc { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 12px; color: #D1D1D6; line-height: 1.55; }
-    .full-sched summary { font-size: 13px; font-weight: 600; color: var(--blue); cursor: pointer; }
-    .table-wrap { overflow-x: auto; }
+    .cal-details summary, .full-sched summary { min-height: 36px; display: flex; align-items: center; font-size: 12px; font-weight: 600; color: var(--blue); cursor: pointer; user-select: none; }
+    .cal-desc { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: #D1D1D6; line-height: 1.55; }
+    .workout-cards { display: grid; gap: 8px; }
+    .wk-card { background: var(--surface-2); border-radius: 12px; padding: 11px 12px; display: grid; gap: 4px; }
+    .wk-top { display: flex; justify-content: space-between; align-items: center; }
+    .wk-date { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .wk-main { display: flex; gap: 12px; align-items: baseline; font-size: 13px; color: #E5E5EA; font-variant-numeric: tabular-nums; }
+    .wk-main strong { font-size: 16px; color: var(--text); }
+    .wk-note { font-size: 11.5px; color: var(--muted); }
+    .table-wrap { display: none; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { color: var(--muted); font-weight: 500; font-size: 11.5px; }
@@ -137,6 +152,26 @@
     .pace-pill { background: rgba(255, 159, 10, 0.15); color: var(--orange); padding: 3px 8px; border-radius: 999px; font-weight: 600; font-size: 12px; }
     .note-cell { white-space: normal; min-width: 150px; color: var(--muted); font-size: 12px; }
     footer { text-align: center; font-size: 11px; color: var(--tertiary); padding-top: 6px; }
+
+    @media (min-width: 680px) {
+      .wrap { padding: 0 20px; gap: 14px; margin-top: 18px; }
+      .card { padding: 16px 18px; }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .two-col { grid-template-columns: 1fr 1fr; gap: 14px; }
+      .roadmap-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .rm-arrow { display: none; }
+      .workout-cards { display: none; }
+      .table-wrap { display: block; }
+    }
+
+    @media (min-width: 1024px) {
+      .wrap { padding: 0 24px; gap: 16px; }
+      .charts-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+      .two-col { grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+      .roadmap-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      .rm-step { flex-direction: row; align-items: center; gap: 8px; }
+      .rm-arrow { display: block; flex-shrink: 0; width: 10px; height: 10px; border-right: 2px solid #48484A; border-top: 2px solid #48484A; border-bottom: none; transform: rotate(45deg); margin: 0; }
+    }
   </style>
 </head>
 <body>
@@ -196,12 +231,13 @@
       </div>
     </section>
 
-    <section class="card">
-      <div class="sec-head">
-        <h2>ランニング距離 ＆ 平均ペース推移</h2>
-        <span class="sec-meta">累計 33.03 km · 目標ライン 5&#x27;30&quot;/km</span>
-      </div>
-      <svg viewBox="0 0 640 260" class="chart-svg" role="img" aria-label="ランニング距離とペース推移">
+    <section class="charts-grid">
+      <div class="card">
+        <div class="sec-head">
+          <h2>ランニング距離 ＆ 平均ペース推移</h2>
+          <span class="sec-meta">累計 33.03 km · 目標 5&#x27;30&quot;/km</span>
+        </div>
+        <svg viewBox="0 0 640 260" class="chart-svg" role="img" aria-label="ランニング距離とペース推移">
 <defs><linearGradient id="appleBlueBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0A84FF" stop-opacity="0.95"/><stop offset="100%" stop-color="#0A84FF" stop-opacity="0.35"/></linearGradient></defs>
 <line x1="46" y1="169.0" x2="586" y2="169.0" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
 <text x="38" y="173.0" text-anchor="end" font-size="10" fill="#636366">3km</text>
@@ -251,14 +287,14 @@
 <text x="547.4" y="133.5" text-anchor="middle" font-size="10" font-weight="600" fill="#FFD60A">6:39</text>
 <g transform="translate(46,12)"><rect x="0" y="0" width="10" height="10" rx="3" fill="#0A84FF"/><text x="14" y="9" font-size="10" fill="#98989D">距離(km)</text><circle cx="76" cy="5" r="4" fill="#FF9F0A"/><text x="84" y="9" font-size="10" fill="#98989D">平均ペース(/km)</text><line x1="170" y1="5" x2="188" y2="5" stroke="#30D158" stroke-width="2" stroke-dasharray="4,3"/><text x="193" y="9" font-size="10" fill="#30D158">目標 5'30"</text></g>
 </svg>
-    </section>
-
-    <section class="card">
-      <div class="sec-head">
-        <h2>心拍ゾーン推移</h2>
-        <span class="sec-meta">有酸素ベース帯 140–160 bpm</span>
       </div>
-      <svg viewBox="0 0 640 230" class="chart-svg" role="img" aria-label="ランニング心拍推移">
+
+      <div class="card">
+        <div class="sec-head">
+          <h2>心拍ゾーン推移</h2>
+          <span class="sec-meta">有酸素ベース帯 140–160 bpm</span>
+        </div>
+        <svg viewBox="0 0 640 230" class="chart-svg" role="img" aria-label="ランニング心拍推移">
 <rect x="46" y="104.5" width="574" height="43.7" rx="4" fill="#30D158" fill-opacity="0.10"/>
 <text x="54" y="118.5" font-size="10" fill="#30D158">有酸素ベース帯 (140–160 bpm)</text>
 <line x1="46" y1="170.1" x2="620" y2="170.1" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
@@ -278,6 +314,7 @@
 <text x="333.0" y="144.8" text-anchor="middle" font-size="10" font-weight="600" fill="#64D2FF">148</text>
 <g transform="translate(46,12)"><circle cx="5" cy="5" r="4" fill="#0A84FF"/><text x="13" y="9" font-size="10" fill="#98989D">平均心拍</text><circle cx="76" cy="5" r="4" fill="#FF375F"/><text x="84" y="9" font-size="10" fill="#98989D">最大心拍</text></g>
 </svg>
+      </div>
     </section>
 
     <section class="card">
@@ -350,38 +387,7 @@
         <h2>5&#x27;30&quot;/km 達成 4フェーズロードマップ</h2>
         <span class="sec-meta">2026.12 – 2027.03</span>
       </div>
-      <svg viewBox="0 0 640 140" class="chart-svg" role="img" aria-label="目標達成ロードマップ図解">
-<rect x="18" y="24" width="138" height="92" rx="12" fill="#132944" stroke="#0A84FF" stroke-width="1.5"/>
-<rect x="28" y="34" width="50" height="18" rx="9" fill="#0A84FF"/>
-<text x="53" y="46" text-anchor="middle" font-size="10" font-weight="600" fill="#FFFFFF">NOW</text>
-<text x="28" y="68" font-size="12" font-weight="600" fill="#F5F5F7">12月｜土台作り</text>
-<text x="28" y="86" font-size="11" fill="#64D2FF">週20–25km</text>
-<text x="28" y="103" font-size="10" fill="#98989D">有酸素ジョグ+10km</text>
-<line x1="159" y1="70.0" x2="171" y2="70.0" stroke="#48484A" stroke-width="1.5"/>
-<polygon points="171,70.0 165,66.0 165,74.0" fill="#48484A"/>
-<rect x="174" y="24" width="138" height="92" rx="12" fill="#1C1C1E" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
-<rect x="184" y="34" width="50" height="18" rx="9" fill="#2C2C2E"/>
-<text x="209" y="46" text-anchor="middle" font-size="10" font-weight="600" fill="#98989D">Phase 2</text>
-<text x="184" y="68" font-size="12" font-weight="600" fill="#F5F5F7">1月｜距離耐性</text>
-<text x="184" y="86" font-size="11" fill="#64D2FF">週28–35km</text>
-<text x="184" y="103" font-size="10" fill="#98989D">15km走・心拍150台</text>
-<line x1="315" y1="70.0" x2="327" y2="70.0" stroke="#48484A" stroke-width="1.5"/>
-<polygon points="327,70.0 321,66.0 321,74.0" fill="#48484A"/>
-<rect x="330" y="24" width="138" height="92" rx="12" fill="#1C1C1E" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
-<rect x="340" y="34" width="50" height="18" rx="9" fill="#2C2C2E"/>
-<text x="365" y="46" text-anchor="middle" font-size="10" font-weight="600" fill="#98989D">Phase 3</text>
-<text x="340" y="68" font-size="12" font-weight="600" fill="#F5F5F7">2月｜ペース定着</text>
-<text x="340" y="86" font-size="11" fill="#64D2FF">週35–45km</text>
-<text x="340" y="103" font-size="10" fill="#98989D">5'30"閾値・18–20km</text>
-<line x1="471" y1="70.0" x2="483" y2="70.0" stroke="#48484A" stroke-width="1.5"/>
-<polygon points="483,70.0 477,66.0 477,74.0" fill="#48484A"/>
-<rect x="486" y="24" width="138" height="92" rx="12" fill="#1C1C1E" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
-<rect x="496" y="34" width="50" height="18" rx="9" fill="#2C2C2E"/>
-<text x="521" y="46" text-anchor="middle" font-size="10" font-weight="600" fill="#98989D">Phase 4</text>
-<text x="496" y="68" font-size="12" font-weight="600" fill="#F5F5F7">3月｜調整・本番</text>
-<text x="496" y="86" font-size="11" fill="#64D2FF">テーパリング</text>
-<text x="496" y="103" font-size="10" fill="#98989D">3/13 ハーフ 5'30"</text>
-</svg>
+      <div class='roadmap-grid'><div class='rm-step is-active'><div class='rm-card'><span class='rm-badge'>NOW</span><div class='rm-title'>12月｜土台作り</div><div class='rm-vol'>週 20–25 km</div><div class='rm-key'>有酸素ジョグ + 10km</div></div><div class='rm-arrow' aria-hidden='true'></div></div><div class='rm-step'><div class='rm-card'><span class='rm-badge'>Phase 2</span><div class='rm-title'>1月｜距離耐性</div><div class='rm-vol'>週 28–35 km</div><div class='rm-key'>15km走・心拍150台</div></div><div class='rm-arrow' aria-hidden='true'></div></div><div class='rm-step'><div class='rm-card'><span class='rm-badge'>Phase 3</span><div class='rm-title'>2月｜ペース定着</div><div class='rm-vol'>週 35–45 km</div><div class='rm-key'>5&#x27;30&quot;閾値・18–20km</div></div><div class='rm-arrow' aria-hidden='true'></div></div><div class='rm-step'><div class='rm-card'><span class='rm-badge'>Phase 4</span><div class='rm-title'>3月｜調整・本番</div><div class='rm-vol'>テーパリング</div><div class='rm-key'>3/13 ハーフ 5&#x27;30&quot;</div></div></div></div>
     </section>
 
     <section class="two-col">
@@ -482,6 +488,13 @@
         <h2>ワークアウト履歴</h2>
         <span class="sec-meta">全 7 件 · 合計 33.03 km</span>
       </div>
+      <div class="workout-cards"><div class='wk-card'><div class='wk-top'><span class='wk-date'>12/05</span><span class='pace-pill'>6:39/km</span></div><div class='wk-main'><strong>10.01 km</strong><span>1:06:31</span><span>HR -/175</span></div><div class='wk-note'>HealthKit上は屋内ウォーキングとして記録</div></div>
+<div class='wk-card'><div class='wk-top'><span class='wk-date'>12/03</span><span class='pace-pill'>6:53/km</span></div><div class='wk-main'><strong>2.70 km</strong><span>18:36</span><span>HR -/165</span></div></div>
+<div class='wk-card'><div class='wk-top'><span class='wk-date'>12/01</span><span class='pace-pill'>7:15/km</span></div><div class='wk-main'><strong>8.03 km</strong><span>58:14</span><span>HR -/172</span></div></div>
+<div class='wk-card'><div class='wk-top'><span class='wk-date'>11/29</span><span class='pace-pill'>6:39/km</span></div><div class='wk-main'><strong>4.66 km</strong><span>31:01</span><span>HR -/182</span></div></div>
+<div class='wk-card'><div class='wk-top'><span class='wk-date'>11/28</span><span class='pace-pill'>6:41/km</span></div><div class='wk-main'><strong>2.02 km</strong><span>13:30</span><span>HR -/167</span></div><div class='wk-note'>別途短い疾走あり、最大心拍182</div></div>
+<div class='wk-card'><div class='wk-top'><span class='wk-date'>11/22</span><span class='pace-pill'>7:08/km</span></div><div class='wk-main'><strong>4.04 km</strong><span>28:51</span><span>HR -/159</span></div></div>
+<div class='wk-card'><div class='wk-top'><span class='wk-date'>11/21</span><span class='pace-pill'>6:08/km</span></div><div class='wk-main'><strong>1.57 km</strong><span>9:37</span><span>HR 148/159</span></div></div></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>日付</th><th>距離</th><th>時間</th><th>ペース</th><th>平均/最大HR</th><th>メモ</th></tr></thead>
