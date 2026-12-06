@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RUN管理">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M24 92 L52 62 L72 74 L104 34' fill='none' stroke='%2338bdf8' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='104' cy='34' r='8' fill='%2322c55e'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M24 92 L52 62 L72 74 L104 34' fill='none' stroke='%2338bdf8' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='104' cy='34' r='8' fill='%2322c55e'/%3E%3C/svg%3E">
+  <title>REN Running Dashboard</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --card: #0f172a;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: max(16px, env(safe-area-inset-top)) 14px 36px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 14px; }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #082f49 100%);
+      border: 1px solid #1e3a5f;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .tag { font-size: 11px; font-weight: 700; color: #7dd3fc; letter-spacing: .04em; text-transform: uppercase; }
+    h1 { margin: 4px 0 4px; font-size: 20px; }
+    .sub { color: #cbd5e1; font-size: 13px; }
+    .countdown {
+      background: rgba(15, 23, 42, .8);
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 8px 14px;
+      text-align: center;
+    }
+    .countdown .num { font-size: 26px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .countdown .lbl { font-size: 11px; color: var(--muted); }
+    .progress-bar { margin-top: 12px; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 13.4%; background: linear-gradient(90deg, #38bdf8, #22c55e); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 2px; }
+    .kpi-sub { font-size: 11px; color: #7dd3fc; margin-top: 2px; }
+    h2 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .chart-svg { width: 100%; height: auto; display: block; }
+    .two-col { display: grid; gap: 14px; }
+    @media (min-width: 720px) { .two-col { grid-template-columns: 1fr 1fr; } }
+    .menu-list { display: grid; gap: 8px; }
+    .menu-item { display: flex; gap: 10px; align-items: center; background: #020617; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .day-badge { width: 28px; height: 28px; border-radius: 8px; background: #0c4a6e; color: #7dd3fc; font-weight: 700; font-size: 12px; display: grid; place-items: center; flex-shrink: 0; }
+    .menu-title { font-size: 13px; font-weight: 700; }
+    .menu-detail { font-size: 12px; color: var(--muted); }
+    .insights { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 13px; color: #e2e8f0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; }
+    .pace-pill { background: #1e293b; color: #fde68a; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
+    .note-cell { white-space: normal; min-width: 140px; color: var(--muted); font-size: 11.5px; }
+    footer { text-align: center; font-size: 11px; color: var(--muted); padding-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="tag">REN Running Dashboard</div>
+          <h1>天草パールラインマラソン（ハーフ）</h1>
+          <div class="sub">目標：2027-03-13 ハーフ サブ2（平均 5:41/km）｜データ更新：2026-12-06</div>
+        </div>
+        <div class="countdown">
+          <div class="num">97</div>
+          <div class="lbl">本番まで残り日</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="card"><div class="kpi-label">VO2max</div><div class="kpi-val">42.4</div><div class="kpi-sub">サブ2目安 44–46</div></div>
+      <div class="card"><div class="kpi-label">直近ラン平均ペース</div><div class="kpi-val">6:39/km</div><div class="kpi-sub">目標 5:41/km</div></div>
+      <div class="card"><div class="kpi-label">最長ラン距離</div><div class="kpi-val">10.01 km</div><div class="kpi-sub">直近7日計 20.7 km</div></div>
+      <div class="card"><div class="kpi-label">最新 安静時心拍</div><div class="kpi-val">59 bpm</div><div class="kpi-sub">低いほど回復良好</div></div>
+      <div class="card"><div class="kpi-label">最新 HRV</div><div class="kpi-val">47.0 ms</div><div class="kpi-sub">自律神経リカバリー</div></div>
+      <div class="card"><div class="kpi-label">直近平均睡眠</div><div class="kpi-val">6.8 h</div><div class="kpi-sub">推奨 7.0 h 以上</div></div>
+    </section>
+
+    <section class="card">
+      <h2>ランニング距離 ＆ 平均ペース推移</h2>
+      <svg viewBox="0 0 640 260" class="chart-svg" role="img" aria-label="ランニング距離とペース推移">
+<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.45"/></linearGradient></defs>
+<line x1="46" y1="168.5" x2="590" y2="168.5" stroke="#1e293b" stroke-width="1"/>
+<text x="40" y="172.5" text-anchor="end" font-size="10" fill="#64748b">3km</text>
+<line x1="46" y1="121.0" x2="590" y2="121.0" stroke="#1e293b" stroke-width="1"/>
+<text x="40" y="125.0" text-anchor="end" font-size="10" fill="#64748b">7km</text>
+<line x1="46" y1="73.5" x2="590" y2="73.5" stroke="#1e293b" stroke-width="1"/>
+<text x="40" y="77.5" text-anchor="end" font-size="10" fill="#64748b">10km</text>
+<line x1="46" y1="26.0" x2="590" y2="26.0" stroke="#1e293b" stroke-width="1"/>
+<text x="40" y="30.0" text-anchor="end" font-size="10" fill="#64748b">14km</text>
+<line x1="46" y1="63.0" x2="590" y2="63.0" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="594" y="67.0" font-size="10" font-weight="600" fill="#22c55e">目標 5:41</text>
+<rect x="67.9" y="194.4" width="34.0" height="21.6" rx="5" fill="url(#barGrad)"/>
+<text x="84.9" y="189.4" text-anchor="middle" font-size="10" fill="#bae6fd">1.6</text>
+<text x="84.9" y="238" text-anchor="middle" font-size="10" fill="#94a3b8">11/21</text>
+<rect x="145.6" y="160.4" width="34.0" height="55.6" rx="5" fill="url(#barGrad)"/>
+<text x="162.6" y="155.4" text-anchor="middle" font-size="10" fill="#bae6fd">4.0</text>
+<text x="162.6" y="238" text-anchor="middle" font-size="10" fill="#94a3b8">11/22</text>
+<rect x="223.3" y="188.2" width="34.0" height="27.8" rx="5" fill="url(#barGrad)"/>
+<text x="240.3" y="183.2" text-anchor="middle" font-size="10" fill="#bae6fd">2.0</text>
+<text x="240.3" y="238" text-anchor="middle" font-size="10" fill="#94a3b8">11/28</text>
+<rect x="301.0" y="151.8" width="34.0" height="64.2" rx="5" fill="url(#barGrad)"/>
+<text x="318.0" y="146.8" text-anchor="middle" font-size="10" fill="#bae6fd">4.7</text>
+<text x="318.0" y="238" text-anchor="middle" font-size="10" fill="#94a3b8">11/29</text>
+<rect x="378.7" y="105.4" width="34.0" height="110.6" rx="5" fill="url(#barGrad)"/>
+<text x="395.7" y="100.4" text-anchor="middle" font-size="10" fill="#bae6fd">8.0</text>
+<text x="395.7" y="238" text-anchor="middle" font-size="10" fill="#94a3b8">12/01</text>
+<rect x="456.4" y="178.8" width="34.0" height="37.2" rx="5" fill="url(#barGrad)"/>
+<text x="473.4" y="173.8" text-anchor="middle" font-size="10" fill="#bae6fd">2.7</text>
+<text x="473.4" y="238" text-anchor="middle" font-size="10" fill="#94a3b8">12/03</text>
+<rect x="534.1" y="78.2" width="34.0" height="137.8" rx="5" fill="url(#barGrad)"/>
+<text x="551.1" y="73.2" text-anchor="middle" font-size="10" fill="#bae6fd">10.0</text>
+<text x="551.1" y="238" text-anchor="middle" font-size="10" fill="#94a3b8">12/05</text>
+<polyline fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="84.9,96.2 162.6,170.9 240.3,136.9 318.0,135.4 395.7,179.0 473.4,152.4 551.1,134.7"/>
+<circle cx="84.9" cy="96.2" r="4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+<text x="84.9" y="88.2" text-anchor="middle" font-size="10" font-weight="600" fill="#fde68a">6:08</text>
+<circle cx="162.6" cy="170.9" r="4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+<text x="162.6" y="162.9" text-anchor="middle" font-size="10" font-weight="600" fill="#fde68a">7:08</text>
+<circle cx="240.3" cy="136.9" r="4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+<text x="240.3" y="128.9" text-anchor="middle" font-size="10" font-weight="600" fill="#fde68a">6:41</text>
+<circle cx="318.0" cy="135.4" r="4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+<text x="318.0" y="127.4" text-anchor="middle" font-size="10" font-weight="600" fill="#fde68a">6:39</text>
+<circle cx="395.7" cy="179.0" r="4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+<text x="395.7" y="171.0" text-anchor="middle" font-size="10" font-weight="600" fill="#fde68a">7:15</text>
+<circle cx="473.4" cy="152.4" r="4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+<text x="473.4" y="144.4" text-anchor="middle" font-size="10" font-weight="600" fill="#fde68a">6:53</text>
+<circle cx="551.1" cy="134.7" r="4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+<text x="551.1" y="126.7" text-anchor="middle" font-size="10" font-weight="600" fill="#fde68a">6:39</text>
+<g transform="translate(48,12)"><rect x="0" y="0" width="10" height="10" rx="2" fill="#38bdf8"/><text x="14" y="9" font-size="10" fill="#cbd5e1">距離(km)</text><circle cx="76" cy="5" r="4" fill="#fbbf24"/><text x="84" y="9" font-size="10" fill="#cbd5e1">平均ペース(/km)</text><line x1="170" y1="5" x2="188" y2="5" stroke="#22c55e" stroke-width="2" stroke-dasharray="4,3"/><text x="193" y="9" font-size="10" fill="#86efac">サブ2目標 5:41</text></g>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>心拍ゾーン推移（平均・最大心拍）</h2>
+      <svg viewBox="0 0 640 230" class="chart-svg" role="img" aria-label="ランニング心拍推移">
+<rect x="46" y="103.5" width="574" height="44.3" fill="#22c55e" fill-opacity="0.10"/>
+<text x="52" y="116.5" font-size="10" fill="#4ade80">有酸素ベース帯 (140–160 bpm)</text>
+<line x1="46" y1="169.9" x2="620" y2="169.9" stroke="#1e293b" stroke-width="1"/>
+<text x="40" y="173.9" text-anchor="end" font-size="10" fill="#64748b">130</text>
+<line x1="46" y1="125.6" x2="620" y2="125.6" stroke="#1e293b" stroke-width="1"/>
+<text x="40" y="129.6" text-anchor="end" font-size="10" fill="#64748b">150</text>
+<line x1="46" y1="81.3" x2="620" y2="81.3" stroke="#1e293b" stroke-width="1"/>
+<text x="40" y="85.3" text-anchor="end" font-size="10" fill="#64748b">170</text>
+<line x1="46" y1="37.1" x2="620" y2="37.1" stroke="#1e293b" stroke-width="1"/>
+<text x="40" y="41.1" text-anchor="end" font-size="10" fill="#64748b">190</text>
+<text x="333.0" y="216" text-anchor="middle" font-size="10" fill="#94a3b8">11/21</text>
+<polyline fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="4,3" points="333.0,105.7"/>
+<circle cx="333.0" cy="105.7" r="3.5" fill="#fb7185"/>
+<text x="333.0" y="98.7" text-anchor="middle" font-size="9.5" fill="#fda4af">159</text>
+<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="333.0,130.0"/>
+<circle cx="333.0" cy="130.0" r="4" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="333.0" y="144.0" text-anchor="middle" font-size="10" font-weight="600" fill="#bae6fd">148</text>
+<g transform="translate(48,12)"><circle cx="5" cy="5" r="4" fill="#38bdf8"/><text x="13" y="9" font-size="10" fill="#cbd5e1">平均心拍</text><circle cx="76" cy="5" r="4" fill="#fb7185"/><text x="84" y="9" font-size="10" fill="#cbd5e1">最大心拍</text></g>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>日次コンディション（歩行+ラン距離・HRV・安静時心拍）</h2>
+      <svg viewBox="0 0 640 240" class="chart-svg" role="img" aria-label="日次コンディション推移">
+<line x1="42" y1="156.5" x2="598" y2="156.5" stroke="#1e293b" stroke-width="1"/>
+<text x="36" y="160.5" text-anchor="end" font-size="9.5" fill="#64748b">4km</text>
+<line x1="42" y1="113.0" x2="598" y2="113.0" stroke="#1e293b" stroke-width="1"/>
+<text x="36" y="117.0" text-anchor="end" font-size="9.5" fill="#64748b">8km</text>
+<line x1="42" y1="69.5" x2="598" y2="69.5" stroke="#1e293b" stroke-width="1"/>
+<text x="36" y="73.5" text-anchor="end" font-size="9.5" fill="#64748b">12km</text>
+<line x1="42" y1="26.0" x2="598" y2="26.0" stroke="#1e293b" stroke-width="1"/>
+<text x="36" y="30.0" text-anchor="end" font-size="9.5" fill="#64748b">16km</text>
+<rect x="51.9" y="196.7" width="19.9" height="3.3" rx="3" fill="#334155"/>
+<text x="61.9" y="224" text-anchor="middle" font-size="9.5" fill="#94a3b8">11/23</text>
+<rect x="91.6" y="183.4" width="19.9" height="16.6" rx="3" fill="#334155"/>
+<rect x="131.4" y="196.7" width="19.9" height="3.3" rx="3" fill="#334155"/>
+<text x="141.3" y="224" text-anchor="middle" font-size="9.5" fill="#94a3b8">11/25</text>
+<rect x="210.8" y="183.4" width="19.9" height="16.6" rx="3" fill="#334155"/>
+<text x="220.7" y="224" text-anchor="middle" font-size="9.5" fill="#94a3b8">11/27</text>
+<rect x="250.5" y="147.0" width="19.9" height="53.0" rx="3" fill="#334155"/>
+<rect x="290.2" y="124.9" width="19.9" height="75.1" rx="3" fill="#334155"/>
+<text x="300.1" y="224" text-anchor="middle" font-size="9.5" fill="#94a3b8">11/29</text>
+<rect x="329.9" y="161.3" width="19.9" height="38.7" rx="3" fill="#334155"/>
+<rect x="369.6" y="48.7" width="19.9" height="151.3" rx="3" fill="#334155"/>
+<text x="379.6" y="224" text-anchor="middle" font-size="9.5" fill="#94a3b8">12/01</text>
+<rect x="409.4" y="101.7" width="19.9" height="98.3" rx="3" fill="#334155"/>
+<rect x="449.1" y="120.5" width="19.9" height="79.5" rx="3" fill="#334155"/>
+<text x="459.0" y="224" text-anchor="middle" font-size="9.5" fill="#94a3b8">12/03</text>
+<rect x="488.8" y="152.5" width="19.9" height="47.5" rx="3" fill="#334155"/>
+<rect x="528.5" y="66.4" width="19.9" height="133.6" rx="3" fill="#334155"/>
+<text x="538.4" y="224" text-anchor="middle" font-size="9.5" fill="#94a3b8">12/05</text>
+<rect x="568.2" y="198.9" width="19.9" height="1.1" rx="3" fill="#334155"/>
+<text x="578.1" y="224" text-anchor="middle" font-size="9.5" fill="#94a3b8">12/06</text>
+<polyline fill="none" stroke="#f97316" stroke-width="2" points="260.4,57.3 300.1,67.8 339.9,57.3 379.6,64.3 419.3,67.8 459.0,57.3 498.7,71.2 538.4,81.7"/>
+<circle cx="260.4" cy="57.3" r="3" fill="#f97316"/>
+<circle cx="300.1" cy="67.8" r="3" fill="#f97316"/>
+<circle cx="339.9" cy="57.3" r="3" fill="#f97316"/>
+<circle cx="379.6" cy="64.3" r="3" fill="#f97316"/>
+<circle cx="419.3" cy="67.8" r="3" fill="#f97316"/>
+<circle cx="459.0" cy="57.3" r="3" fill="#f97316"/>
+<circle cx="498.7" cy="71.2" r="3" fill="#f97316"/>
+<circle cx="538.4" cy="81.7" r="3" fill="#f97316"/>
+<polyline fill="none" stroke="#a855f7" stroke-width="2.5" points="260.4,115.8 300.1,158.2 339.9,126.9 379.6,87.6 419.3,128.7 459.0,136.0 498.7,116.1 538.4,123.4"/>
+<circle cx="260.4" cy="115.8" r="3.5" fill="#c084fc"/>
+<text x="260.4" y="108.8" text-anchor="middle" font-size="9" fill="#e9d5ff">49</text>
+<circle cx="300.1" cy="158.2" r="3.5" fill="#c084fc"/>
+<text x="300.1" y="151.2" text-anchor="middle" font-size="9" fill="#e9d5ff">37</text>
+<circle cx="339.9" cy="126.9" r="3.5" fill="#c084fc"/>
+<text x="339.9" y="119.9" text-anchor="middle" font-size="9" fill="#e9d5ff">46</text>
+<circle cx="379.6" cy="87.6" r="3.5" fill="#c084fc"/>
+<text x="379.6" y="80.6" text-anchor="middle" font-size="9" fill="#e9d5ff">57</text>
+<circle cx="419.3" cy="128.7" r="3.5" fill="#c084fc"/>
+<text x="419.3" y="121.7" text-anchor="middle" font-size="9" fill="#e9d5ff">46</text>
+<circle cx="459.0" cy="136.0" r="3.5" fill="#c084fc"/>
+<text x="459.0" y="129.0" text-anchor="middle" font-size="9" fill="#e9d5ff">43</text>
+<circle cx="498.7" cy="116.1" r="3.5" fill="#c084fc"/>
+<text x="498.7" y="109.1" text-anchor="middle" font-size="9" fill="#e9d5ff">49</text>
+<circle cx="538.4" cy="123.4" r="3.5" fill="#c084fc"/>
+<text x="538.4" y="116.4" text-anchor="middle" font-size="9" fill="#e9d5ff">47</text>
+<g transform="translate(44,12)"><rect x="0" y="0" width="10" height="10" rx="2" fill="#475569"/><text x="14" y="9" font-size="10" fill="#cbd5e1">歩行+ラン距離</text><circle cx="96" cy="5" r="4" fill="#c084fc"/><text x="104" y="9" font-size="10" fill="#cbd5e1">HRV(ms)</text><circle cx="164" cy="5" r="4" fill="#f97316"/><text x="172" y="9" font-size="10" fill="#cbd5e1">安静時心拍(bpm)</text></g>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>サブ2達成 4フェーズロードマップ</h2>
+      <svg viewBox="0 0 640 140" class="chart-svg" role="img" aria-label="サブ2達成ロードマップ図解">
+<rect x="18" y="24" width="138" height="92" rx="10" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+<rect x="28" y="34" width="48" height="18" rx="9" fill="#38bdf8"/>
+<text x="52" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">NOW</text>
+<text x="28" y="68" font-size="12" font-weight="700" fill="#f8fafc">12月｜土台作り</text>
+<text x="28" y="86" font-size="11" fill="#7dd3fc">週20–25km</text>
+<text x="28" y="103" font-size="10" fill="#cbd5e1">有酸素ジョグ+10km</text>
+<line x1="159" y1="70.0" x2="171" y2="70.0" stroke="#475569" stroke-width="2"/>
+<polygon points="171,70.0 165,66.0 165,74.0" fill="#475569"/>
+<rect x="174" y="24" width="138" height="92" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+<rect x="184" y="34" width="48" height="18" rx="9" fill="#1e293b"/>
+<text x="208" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">Phase 2</text>
+<text x="184" y="68" font-size="12" font-weight="700" fill="#f8fafc">1月｜距離耐性</text>
+<text x="184" y="86" font-size="11" fill="#7dd3fc">週28–35km</text>
+<text x="184" y="103" font-size="10" fill="#cbd5e1">15km走・心拍150台</text>
+<line x1="315" y1="70.0" x2="327" y2="70.0" stroke="#475569" stroke-width="2"/>
+<polygon points="327,70.0 321,66.0 321,74.0" fill="#475569"/>
+<rect x="330" y="24" width="138" height="92" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+<rect x="340" y="34" width="48" height="18" rx="9" fill="#1e293b"/>
+<text x="364" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">Phase 3</text>
+<text x="340" y="68" font-size="12" font-weight="700" fill="#f8fafc">2月｜ペース定着</text>
+<text x="340" y="86" font-size="11" fill="#7dd3fc">週35–42km</text>
+<text x="340" y="103" font-size="10" fill="#cbd5e1">5:40/km走・18–20km</text>
+<line x1="471" y1="70.0" x2="483" y2="70.0" stroke="#475569" stroke-width="2"/>
+<polygon points="483,70.0 477,66.0 477,74.0" fill="#475569"/>
+<rect x="486" y="24" width="138" height="92" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+<rect x="496" y="34" width="48" height="18" rx="9" fill="#1e293b"/>
+<text x="520" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">Phase 4</text>
+<text x="496" y="68" font-size="12" font-weight="700" fill="#f8fafc">3月｜調整・本番</text>
+<text x="496" y="86" font-size="11" fill="#7dd3fc">テーパリング</text>
+<text x="496" y="103" font-size="10" fill="#cbd5e1">3/13 ハーフ 5:41/km</text>
+</svg>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>今週のおすすめメニュー</h2>
+        <div class="menu-list"><div class='menu-item'><span class='day-badge'>火</span><div><div class='menu-title'>イージージョグ 40分</div><div class='menu-detail'>5〜6km / 目安 6:45〜7:00/km（心拍 140〜150）</div></div></div>
+<div class='menu-item'><span class='day-badge'>木</span><div><div class='menu-title'>ビルドアップ 6km</div><div class='menu-detail'>前半 6:30/km → ラスト2km 5:45/km（余裕残し）</div></div></div>
+<div class='menu-item'><span class='day-badge'>土</span><div><div class='menu-title'>LSD・ロング走 10〜12km</div><div class='menu-detail'>6:30〜6:50/km で会話できるペースを維持</div></div></div>
+<div class='menu-item'><span class='day-badge'>日</span><div><div class='menu-title'>完全休養 or ウォーク30分</div><div class='menu-detail'>HRV・睡眠を見て疲労抜き</div></div></div></div>
+      </div>
+      <div class="card">
+        <h2>データからのコーチング所見</h2>
+        <ul class="insights"><li>直近ロング走（12/05）は 10.01km を平均 6:39/km（目標 5:41/km まであと +58秒/km）。10km 走破できたのは大きな前進です。</li>
+<li>現在の VO2max は 42.4。ハーフ サブ2の目安（44〜46）に向けて、12月は距離耐性とジョグの継続で基礎を固めるフェーズです。</li>
+<li>直近で睡眠 5.4 時間の日がありました。強いポイント練習の翌日は 7 時間以上の睡眠を優先し、回復を最大化しましょう。</li></ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>ワークアウト履歴（全 7 件）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>日付</th><th>距離</th><th>時間</th><th>ペース</th><th>平均/最大HR</th><th>メモ</th></tr></thead>
+          <tbody><tr><td>12/05</td><td><strong>10.01 km</strong></td><td>1:06:31</td><td><span class='pace-pill'>6:39/km</span></td><td>- / 175</td><td class='note-cell'>HealthKit上は屋内ウォーキングとして記録</td></tr>
+<tr><td>12/03</td><td><strong>2.70 km</strong></td><td>18:36</td><td><span class='pace-pill'>6:53/km</span></td><td>- / 165</td><td class='note-cell'>-</td></tr>
+<tr><td>12/01</td><td><strong>8.03 km</strong></td><td>58:14</td><td><span class='pace-pill'>7:15/km</span></td><td>- / 172</td><td class='note-cell'>-</td></tr>
+<tr><td>11/29</td><td><strong>4.66 km</strong></td><td>31:01</td><td><span class='pace-pill'>6:39/km</span></td><td>- / 182</td><td class='note-cell'>-</td></tr>
+<tr><td>11/28</td><td><strong>2.02 km</strong></td><td>13:30</td><td><span class='pace-pill'>6:41/km</span></td><td>- / 167</td><td class='note-cell'>別途短い疾走あり、最大心拍182</td></tr>
+<tr><td>11/22</td><td><strong>4.04 km</strong></td><td>28:51</td><td><span class='pace-pill'>7:08/km</span></td><td>- / 159</td><td class='note-cell'>-</td></tr>
+<tr><td>11/21</td><td><strong>1.57 km</strong></td><td>9:37</td><td><span class='pace-pill'>6:08/km</span></td><td>148 / 159</td><td class='note-cell'>-</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>Generated from Muse Apple Health Summary via Google Drive (Gemini_Inbox)</footer>
+  </div>
+</body>
+</html>
