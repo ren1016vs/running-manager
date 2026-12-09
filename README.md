@@ -18,6 +18,8 @@ flowchart LR
 
 ## 日々の更新方法
 
+WorkOutDoors から詳細なラップ・心拍ドリフトを取り込む場合は、iPhone 版 WorkOutDoors の `Workouts` → 共有 → `Export GPX` で Google ドライブの `Gemini_Inbox` へ保存してから以下を実行します（GPX 生ファイルは `data/gpx/` に保存され、Git には含まれません）。
+
 ```bash
 cd /Users/sakaguchiren/projects/running-manager
 python3 scripts/sync_and_build.py

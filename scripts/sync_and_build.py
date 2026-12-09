@@ -9,8 +9,15 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import analyze_gpx  # noqa: E402
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT_DIR / "config.json"
@@ -611,7 +618,138 @@ def render_schedule_cards(events: list[dict[str, Any]]) -> str:
     return "\n".join(cards)
 
 
-def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: list[dict[str, Any]]) -> str:
+def svg_gpx_splits_chart(splits: list[dict[str, Any]], target_pace: float) -> str:
+    w, h = 640, 240
+    pad_l, pad_r, pad_t, pad_b = 46, 54, 28, 40
+    cw = w - pad_l - pad_r
+    ch = h - pad_t - pad_b
+    if not splits:
+        return ""
+
+    paces = [s["pace_min_per_km"] for s in splits] + [target_pace]
+    min_pace = max(3.5, min(paces) - 0.45)
+    max_pace = max(paces) + 0.45
+
+    def y_pace(p: float) -> float:
+        ratio = (max_pace - p) / max(max_pace - min_pace, 0.1)
+        return pad_t + ch - ratio * ch
+
+    hrs = [s["avg_hr"] for s in splits if s.get("avg_hr")]
+    min_hr = min(hrs) - 10 if hrs else 120
+    max_hr = max(hrs) + 10 if hrs else 190
+
+    def y_hr(v: float) -> float:
+        return pad_t + ch - ((v - min_hr) / max(max_hr - min_hr, 1)) * ch
+
+    parts = [
+        f'<svg viewBox="0 0 {w} {h}" class="chart-svg" role="img" aria-label="1kmラップ別ペースと心拍推移">',
+        '<defs><linearGradient id="lapBar" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0%" stop-color="#30D158" stop-opacity="0.9"/>'
+        '<stop offset="100%" stop-color="#30D158" stop-opacity="0.3"/>'
+        '</linearGradient></defs>',
+    ]
+    for frac in (0.25, 0.5, 0.75, 1.0):
+        yv = pad_t + ch * (1 - frac)
+        parts.append(f'<line x1="{pad_l}" y1="{yv:.1f}" x2="{w - pad_r}" y2="{yv:.1f}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>')
+
+    ty = y_pace(target_pace)
+    parts.append(f'<line x1="{pad_l}" y1="{ty:.1f}" x2="{w - pad_r}" y2="{ty:.1f}" stroke="#0A84FF" stroke-width="1.5" stroke-dasharray="4,4"/>')
+    parts.append(f'<text x="{w - pad_r + 5}" y="{ty + 4:.1f}" font-size="10" font-weight="600" fill="#64D2FF">目標 {format_pace_prime(target_pace)}</text>')
+
+    step = cw / len(splits)
+    bar_w = min(34.0, step * 0.55)
+    hr_pts: list[tuple[float, float, int]] = []
+    for i, sp in enumerate(splits):
+        cx = pad_l + step * (i + 0.5)
+        bx = cx - bar_w / 2
+        by = y_pace(sp["pace_min_per_km"])
+        bh = pad_t + ch - by
+        parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" rx="5" fill="url(#lapBar)"/>')
+        parts.append(f'<text x="{cx:.1f}" y="{by - 5:.1f}" text-anchor="middle" font-size="10" fill="#A7F3D0">{sp["pace_str"]}</text>')
+        parts.append(f'<text x="{cx:.1f}" y="{h - 16}" text-anchor="middle" font-size="10" fill="#98989D">{sp["lap"]}km</text>')
+        if sp.get("avg_hr"):
+            hr_pts.append((cx, y_hr(sp["avg_hr"]), sp["avg_hr"]))
+
+    if hr_pts:
+        poly = " ".join(f"{x:.1f},{y:.1f}" for x, y, _ in hr_pts)
+        parts.append(f'<polyline fill="none" stroke="#FF375F" stroke-width="2.5" points="{poly}"/>')
+        for x, y, val in hr_pts:
+            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="#FF375F" stroke="#1C1C1E" stroke-width="1.5"/>')
+            parts.append(f'<text x="{x:.1f}" y="{y + 14:.1f}" text-anchor="middle" font-size="10" font-weight="600" fill="#FF6482">{val}</text>')
+
+    parts.append(
+        '<g transform="translate(46,12)">'
+        '<rect x="0" y="0" width="10" height="10" rx="3" fill="#30D158"/>'
+        '<text x="14" y="9" font-size="10" fill="#98989D">ラップペース(/km)</text>'
+        '<circle cx="116" cy="5" r="4" fill="#FF375F"/>'
+        '<text x="124" y="9" font-size="10" fill="#98989D">ラップ平均HR(bpm)</text>'
+        '</g>'
+    )
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def render_gpx_section(gpx_runs: list[dict[str, Any]], target_pace: float) -> str:
+    if not gpx_runs:
+        return """    <section class="card">
+      <div class="sec-head">
+        <h2>WorkOutDoors 詳細分析（ラップ推移 ＆ 心拍ドリフト）</h2>
+        <span class="sec-meta">GPX 未取り込み</span>
+      </div>
+      <div class="gpx-guide">
+        <div class="gpx-guide-title">WorkOutDoors から GPX を書き出すと、1kmごとのラップ推移と後半の心拍ドリフトを自動分析します</div>
+        <ol class="gpx-steps">
+          <li>iPhone 版 WorkOutDoors の <strong>Workouts</strong> から対象のランを開く</li>
+          <li>右上の <strong>共有ボタン → Export GPX</strong> を選択</li>
+          <li>Google ドライブの <strong>Gemini_Inbox</strong> フォルダへ保存し、<code>sync_and_build.py</code> を実行</li>
+        </ol>
+      </div>
+    </section>"""
+
+    r = gpx_runs[0]
+    drift_str = f"{r['drift_pct']:+.1f}%" if r.get("drift_pct") is not None else "-"
+    hr_split_str = (
+        f"前半 {r['first_half_hr']} → 後半 {r['second_half_hr']} bpm"
+        if r.get("first_half_hr") and r.get("second_half_hr")
+        else "-"
+    )
+    split_rows = "\n".join(
+        f"<tr><td class='num-col'>{s['lap']} km</td>"
+        f"<td class='num-col'>{s['distance_km']:.2f} km</td>"
+        f"<td class='num-col'><span class='pace-pill'>{html.escape(s['pace_str'])}/km</span></td>"
+        f"<td class='num-col'>{s.get('avg_hr') or '-'} / {s.get('max_hr') or '-'}</td></tr>"
+        for s in r.get("splits", [])
+    )
+    chart_svg = svg_gpx_splits_chart(r.get("splits", []), target_pace)
+    return f"""    <section class="card">
+      <div class="sec-head">
+        <h2>WorkOutDoors 詳細分析（直近GPX：{html.escape(r['date'])} {html.escape(r['start_time'])}）</h2>
+        <span class="sec-meta">{r['distance_km']:.2f} km · {html.escape(r['duration_str'])} · 獲得標高 +{r['elev_gain_m']:.0f} m</span>
+      </div>
+      <div class="gpx-badges">
+        <div class="gpx-stat"><span class="kpi-label">平均ペース / 心拍</span><strong>{html.escape(r['pace_str'])}/km · {r.get('avg_hr') or '-'} bpm</strong></div>
+        <div class="gpx-stat"><span class="kpi-label">心拍ドリフト（デカップリング）</span><strong>{drift_str}（{html.escape(r['drift_label'])}）</strong></div>
+        <div class="gpx-stat"><span class="kpi-label">前半 vs 後半 平均心拍</span><strong>{html.escape(hr_split_str)}</strong></div>
+      </div>
+      {chart_svg}
+      <details class="full-sched" style="margin-top:10px;">
+        <summary>1km ラップ詳細（全 {len(r.get('splits', []))} 区間）を開く</summary>
+        <div class="table-wrap" style="display:block; margin-top:8px;">
+          <table>
+            <thead><tr><th>区間</th><th>距離</th><th>ペース</th><th>平均/最大HR</th></tr></thead>
+            <tbody>{split_rows}</tbody>
+          </table>
+        </div>
+      </details>
+    </section>"""
+
+
+def render_html(
+    cfg: dict[str, Any],
+    history: dict[str, Any],
+    schedule_events: list[dict[str, Any]],
+    gpx_runs: list[dict[str, Any]],
+) -> str:
     summary = history["summary"]
     daily_list = sorted(history["daily"].values(), key=lambda d: d["date"])
     workouts_list = sorted(history["workouts"].values(), key=lambda w: (w["date"], w["duration_sec"]))
@@ -829,6 +967,13 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
     .cat-race {{ background: rgba(48, 209, 88, 0.2); color: var(--green); }}
     .cal-details summary, .full-sched summary {{ min-height: 36px; display: flex; align-items: center; font-size: 12px; font-weight: 600; color: var(--blue); cursor: pointer; user-select: none; }}
     .cal-desc {{ margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: #D1D1D6; line-height: 1.55; }}
+    .gpx-guide {{ background: var(--surface-2); border-radius: 13px; padding: 14px; }}
+    .gpx-guide-title {{ font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }}
+    .gpx-steps {{ margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); }}
+    .gpx-steps code {{ background: rgba(255,255,255,0.08); padding: 1px 6px; border-radius: 5px; color: var(--teal); }}
+    .gpx-badges {{ display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px; }}
+    .gpx-stat {{ background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }}
+    .gpx-stat strong {{ font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }}
     .workout-cards {{ display: grid; gap: 8px; }}
     .wk-card {{ background: var(--surface-2); border-radius: 12px; padding: 11px 12px; display: grid; gap: 4px; }}
     .wk-top {{ display: flex; justify-content: space-between; align-items: center; }}
@@ -854,6 +999,7 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
       .rm-arrow {{ display: none; }}
       .workout-cards {{ display: none; }}
       .table-wrap {{ display: block; }}
+      .gpx-badges {{ grid-template-columns: repeat(3, 1fr); }}
     }}
 
     @media (min-width: 1024px) {{
@@ -956,6 +1102,8 @@ def render_html(cfg: dict[str, Any], history: dict[str, Any], schedule_events: l
       </div>
       {render_roadmap_html(today, target_prime)}
     </section>
+
+    {render_gpx_section(gpx_runs, target_pace)}
 
     <section class="two-col">
       <div class="card">
@@ -1068,9 +1216,10 @@ def main() -> None:
     history = merge_history(parsed, drive_meta)
 
     schedule_events = load_schedule()
+    gpx_runs = analyze_gpx.sync_and_analyze(cfg)
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     PLANS_DIR.mkdir(parents=True, exist_ok=True)
-    DASHBOARD_HTML_PATH.write_text(render_html(cfg, history, schedule_events), encoding="utf-8")
+    DASHBOARD_HTML_PATH.write_text(render_html(cfg, history, schedule_events, gpx_runs), encoding="utf-8")
     roadmap_md, latest_md = render_markdown_outputs(cfg, history, schedule_events)
     ROADMAP_MD_PATH.write_text(roadmap_md, encoding="utf-8")
     LATEST_REPORT_PATH.write_text(latest_md, encoding="utf-8")
